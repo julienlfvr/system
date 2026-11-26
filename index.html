@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Système">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#030814">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<title>Système – Quête quotidienne</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@600;800&display=swap">
+<style>
+:root{--bg:#030814;--panel:rgba(8,26,66,.72);--line:#4db8ff;--glow:rgba(77,184,255,.55);--txt:#d6eeff;--dim:#7fa6c9;--warn:#ff4d6a;--ok:#5dffb0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#0b2a63 0%,var(--bg) 62%) fixed;color:var(--txt);font-family:"Rajdhani","Segoe UI",system-ui,sans-serif;font-size:18px;font-weight:600;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto;padding:14px 14px 40px}
+.win{position:relative;background:var(--panel);border:1px solid var(--line);box-shadow:0 0 18px var(--glow),inset 0 0 22px rgba(77,184,255,.14);padding:16px;margin-bottom:16px;backdrop-filter:blur(3px)}
+.win::before,.win::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #fff;filter:drop-shadow(0 0 4px var(--line))}
+.win::before{top:-4px;left:-4px;border-right:0;border-bottom:0}
+.win::after{bottom:-4px;right:-4px;border-left:0;border-top:0}
+h1,h2{font-family:"Orbitron","Rajdhani",system-ui,sans-serif;margin:0;letter-spacing:.06em;text-shadow:0 0 10px var(--glow)}
+h2{font-size:15px;text-align:center;border:1px solid var(--line);padding:6px 10px;margin:-4px auto 14px;width:max-content;max-width:100%;background:rgba(77,184,255,.1)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lvl{font-family:"Orbitron",sans-serif;font-size:42px;font-weight:800;line-height:1;text-shadow:0 0 14px var(--line)}
+.dim{color:var(--dim);font-size:15px}
+.bar{height:10px;background:rgba(77,184,255,.15);border:1px solid rgba(77,184,255,.5);margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d7bff,#8be0ff);box-shadow:0 0 10px var(--line);transition:width .35s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center}
+.stats b{display:block;font-family:"Orbitron",sans-serif;font-size:20px}
+.ex{padding:12px 0;border-top:1px solid rgba(77,184,255,.25)}
+.ex:first-of-type{border-top:0}
+.ex .name{font-size:22px}
+.cnt{font-family:"Orbitron",sans-serif;font-size:22px}
+.cnt.ok{color:var(--ok);text-shadow:0 0 10px var(--ok)}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+button{font:inherit;color:var(--txt);background:rgba(77,184,255,.1);border:1px solid var(--line);padding:12px 4px;min-height:48px;cursor:pointer;touch-action:manipulation}
+button:active{background:rgba(77,184,255,.4)}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.big{width:100%;font-family:"Orbitron",sans-serif;font-size:15px;letter-spacing:.08em;margin-top:10px;background:rgba(77,184,255,.22);box-shadow:0 0 14px var(--glow)}
+.ghost{width:100%;margin-top:10px;border-style:dashed}
+.edit{display:none;margin-top:10px;align-items:center;gap:8px}
+body.editing .edit{display:flex}
+body.editing .btns{display:none}
+.edit input{flex:1;min-width:0;text-align:center;font:inherit;font-size:22px;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px}
+.edit button{width:52px}
+.warn{color:var(--warn);text-shadow:0 0 10px var(--warn);border-color:var(--warn)}
+.msg{text-align:center;margin:12px 0 0;color:var(--dim)}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(1,5,14,.8);z-index:20}
+#ov.on{display:flex}
+#ov .win{width:100%;max-width:420px;margin:0;text-align:center}
+#ov p{margin:10px 0}
+@media (prefers-reduced-motion:no-preference){#ov.on .win{animation:pop .25s ease-out}}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}.in,select{width:100%;font:inherit;font-size:18px;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--line);padding:10px;min-height:46px;border-radius:0}.in::placeholder{color:var(--dim)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:8px 10px;margin:0;color:var(--txt);font-size:16px}.chip input{width:20px;height:20px;accent-color:#4db8ff}main{padding-bottom:96px}[data-tab]{display:none}body[data-t=q] [data-tab=q],body[data-t=t] [data-tab=t],body[data-t=c] [data-tab=c],body[data-t=j] [data-tab=j],body[data-t=p] [data-tab=p],body[data-t=f] [data-tab=f]{display:block}#tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(3,8,20,.94);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10;backdrop-filter:blur(6px)}#tabs button{border:0;border-top:2px solid transparent;background:none;font-size:13px;padding:10px 2px;min-height:52px}#tabs button.on{color:#fff;border-top-color:var(--line);text-shadow:0 0 10px var(--line)}#tabs button.alert::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:4px;box-shadow:0 0 8px var(--warn)}.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pg div{position:relative}.pg img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);display:block}.pg span{font-size:12px;color:var(--dim)}.dj{width:100%;margin-bottom:8px;text-align:left;padding:10px}.dj[data-on=1]{background:rgba(77,184,255,.3);box-shadow:0 0 12px var(--glow)}.pg button{position:absolute;top:2px;right:2px;min-height:28px;width:28px;padding:0;background:rgba(0,0,0,.6)}select option{background:#06183f}.v{text-align:center;margin:10px 0;padding:8px;border:1px solid var(--line);font-family:Orbitron,sans-serif;font-size:14px}.v[data-t=bad]{color:var(--warn);border-color:var(--warn);text-shadow:0 0 10px var(--warn)}.v[data-t=ok]{color:var(--ok);border-color:var(--ok)}.v[data-t=mid]{color:#ffc857;border-color:#ffc857}#cam{width:100%;display:none;margin-top:10px;border:1px solid var(--line)}
+</style>
+</head>
+<body data-t="q">
+<main>
+  <section class="win" data-tab="q" aria-label="Statut du joueur">
+    <h2>STATUT</h2>
+    <div class="row"><div><div class="dim">Niveau</div><div class="lvl" id="lvl">1</div></div><div style="text-align:right"><div class="dim">Rang</div><div class="lvl" id="rank" style="font-size:32px">E</div></div></div>
+    <div class="row" style="margin-top:12px"><span class="dim">Expérience</span><span class="dim" id="xptxt">0 / 100</span></div>
+    <div class="bar"><i id="xpbar"></i></div>
+    <div class="stats">
+      <div><span class="dim">Série</span><b id="streak">0</b></div>
+      <div><span class="dim">Quêtes</span><b id="total">0</b></div>
+      <div><span class="dim">Record</span><b id="best">0</b></div></div><div class="stats"><div><span class="dim">Force</span><b id="sf">0</b></div><div><span class="dim">Endurance</span><b id="se">0</b></div><div><span class="dim">Agilité</span><b id="sa">0</b></div>
+    </div>
+  </section>
+
+  <section class="win" data-tab="q" aria-label="Quête quotidienne">
+    <h2>QUÊTE QUOTIDIENNE</h2>
+    <div class="lvl" id="vrt" style="text-align:center;font-size:44px;margin:4px 0 10px">00:00</div><div class="g2"><button id="vrgo">▶ Démarrer</button><button id="vrrs">Remise à zéro</button></div><p class="dim msg" style="font-size:14px;margin:8px 0">Lance le chrono quand tu mets ton casque, ou ajoute tes minutes à la main ci-dessous. L’objectif du donjon se valide tout seul à la fin d’une séance dans l’onglet Donjon.</p>
+    <div id="list"></div>
+    <p class="msg" id="state"></p>
+    <button class="big" id="clear" disabled>TERMINER LA QUÊTE</button>
+    <button class="ghost" id="toggle">Modifier les objectifs</button>
+    <p class="dim msg" style="font-size:14px">Attention : ne pas terminer la quête avant minuit entraîne une pénalité (série remise à zéro et −30 XP).</p>
+  </section>
+<section class="win" data-tab="t" id="trx" aria-label="Donjon TRX"></section>
+<button class='ghost' data-tab='q' id='snd' style='margin:0 0 16px'>Son : activé</button>
+<section class='win' data-tab='c' id='calcw'><h2>CALCULATEUR DE BESOINS</h2><div class='g2'><div><label>Sexe</label><select id='cs'><option value='h'>Homme</option><option value='f'>Femme</option></select></div><div><label>Âge</label><input class='in' id='ca' type='number' inputmode='numeric'></div><div><label>Taille (cm)</label><input class='in' id='ch' type='number' inputmode='numeric'></div><div><label>Poids (kg)</label><input class='in' id='cw' type='number' inputmode='decimal'></div><div><label>Activité</label><select id='cact'><option value='1.2'>Sédentaire</option><option value='1.375'>Légère (1–3 séances)</option><option value='1.55' selected>Modérée (3–5 séances)</option><option value='1.725'>Intense (6–7 séances)</option><option value='1.9'>Très intense</option></select></div><div><label>Objectif</label><select id='cg'><option value='0.85'>Perte de poids</option><option value='1' selected>Maintien</option><option value='1.1'>Prise de muscle</option></select></div></div><p class='msg' id='cres'></p><p class='dim msg' style='font-size:14px'>Formule de Mifflin-St Jeor × coefficient d’activité. Estimation indicative.</p></section>
+<section class='win' data-tab='j' id='nut'><h2>JOURNAL NUTRITIONNEL</h2><div id='tot'></div><div class='g2' style='margin-top:12px'><div style='grid-column:1/3'><label>Aliment</label><input class='in' id='fn' list='fl' placeholder='Rechercher ou saisir un aliment' autocomplete='off'></div><div><label>Quantité (g)</label><input class='in' id='fg' type='number' inputmode='decimal' value='100'></div><div><label>kcal / 100 g</label><input class='in' id='fk' type='number' inputmode='decimal'></div><div><label>Protéines / 100 g</label><input class='in' id='fp' type='number' inputmode='decimal'></div><div><label>Glucides / 100 g</label><input class='in' id='fc' type='number' inputmode='decimal'></div><div><label>Lipides / 100 g</label><input class='in' id='ff' type='number' inputmode='decimal'></div><div><label>Transformation</label><select id='fv'><option value='1'>Brut</option><option value='3'>Transformé</option><option value='4'>Ultra-transformé</option></select></div><div style='grid-column:1/3'><label>Nutri-Score (facultatif)</label><select id='fs'><option value=''>—</option><option value='a'>A</option><option value='b'>B</option><option value='c'>C</option><option value='d'>D</option><option value='e'>E</option></select></div></div><div class='v' id='fv2'></div><button class='big' id='fadd' style='margin-top:0'>AJOUTER AU JOURNAL</button><div class='g2' style='margin-top:14px'><div style='grid-column:1/3'><label>Code-barres</label><input class='in' id='fb' type='text' inputmode='numeric' placeholder='13 chiffres'></div><button id='fgo'>Chercher</button><button id='fscan'>Scanner</button></div><video id='cam' playsinline muted></video><p class='msg' id='fmsg'></p><div id='fl2'></div><datalist id='fl'></datalist><p class='dim msg' style='font-size:14px'>Verdict indicatif basé sur le Nutri-Score et le niveau de transformation (NOVA). Ce n’est pas un avis médical.</p></section>
+<section class='win' data-tab='p' id='planw'><h2>PLAN ALIMENTAIRE</h2><div class='g2'><div><label>Habitudes</label><select id='pd'><option value='o'>Omnivore</option><option value='p'>Pescétarien</option><option value='v'>Végétarien</option><option value='x'>Végétalien</option></select></div><div><label>Repas par jour</label><select id='pn'><option value='3'>3 repas</option><option value='4'>3 repas + collation</option></select></div></div><label style='margin-top:12px'>Allergies et intolérances</label><div class='chips'><label class='chip'><input type='checkbox' value='g'>Gluten</label><label class='chip'><input type='checkbox' value='l'>Lait</label><label class='chip'><input type='checkbox' value='e'>Œufs</label><label class='chip'><input type='checkbox' value='a'>Arachides</label><label class='chip'><input type='checkbox' value='n'>Fruits à coque</label><label class='chip'><input type='checkbox' value='p'>Poisson</label><label class='chip'><input type='checkbox' value='c'>Crustacés</label><label class='chip'><input type='checkbox' value='s'>Soja</label></div><button class='big' id='pgen'>GÉNÉRER MON PLAN</button><div id='pout'></div><p class='dim msg' style='font-size:14px'>Idées générales calculées à partir de tes macros, pas un régime médical. Vérifie toujours les étiquettes (traces possibles) et demande l’avis d’un professionnel de santé en cas d’allergie ou de pathologie.</p></section>
+<section class='win' data-tab='f' id='phw'><h2>PROGRESSION</h2><p class='msg' id='phs' style='margin:0 0 10px'></p><div class='g2'><button id='phcam'>Prendre une photo</button><button id='phgal'>Galerie</button></div><input type='file' accept='image/*' capture='environment' id='phi1' hidden><input type='file' accept='image/*' id='phi2' hidden><div id='phg' class='pg'></div><h2 style='margin-top:20px'>TIME-LAPSE</h2><p class='msg' id='tls'></p><div class='g2'><select id='tlr'><option value='m'>Ce mois-ci</option><option value='a'>Depuis le début</option></select><button id='tlg'>Générer</button></div><canvas id='tlc' width='540' height='720' style='width:100%;display:none;margin-top:10px;border:1px solid var(--line)'></canvas><div id='tlo'></div><p class='dim msg' style='font-size:14px'>Tes photos restent sur ton téléphone. Un rappel apparaît le dimanche à l’ouverture de l’application, et le time-lapse se prépare le 30 de chaque mois (le dernier jour du mois quand il compte moins de 30 jours).</p></section>
+</main>
+<nav id='tabs'><button data-go='q'>Quête</button><button data-go='t'>Donjon</button><button data-go='c'>Calcul</button><button data-go='j'>Journal</button><button data-go='p'>Plan</button><button data-go='f'>Photos</button></nav>
+
+<div id="ov" role="dialog" aria-modal="true"><div class="win" id="ovwin"><h2 id="ovt"></h2><div id="ovb"></div><button class="big" id="ovok">OK</button></div></div>
+
+<script>
+var KEY="solo-systeme-v1";
+var EX=[{id:"vr",n:"Session de VR boxe (min)",d:30},{id:"dj",n:"Effectuer 1 donjon",d:1}];
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fresh(){var t={},d={};EX.forEach(function(e){t[e.id]=e.d;d[e.id]=0});return{date:"",targets:t,done:d,cleared:false,level:1,xp:0,streak:0,best:0,total:0,stats:{force:0,endurance:0,agilite:0},trx:{p:-1,rounds:{},endAt:0,alert:false,res:null},log:[],codes:{},prof:null}}
+var S=fresh();
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.targets)S=Object.assign(fresh(),p)}}catch(e){}
+EX.forEach(function(e){if(S.targets[e.id]==null)S.targets[e.id]=e.d;if(S.done[e.id]==null)S.done[e.id]=0});if(S.trx&&S.trx.res)S.done.dj=1;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function need(l){return 100+(l-1)*50}
+function rank(l){return l>=50?"S":l>=30?"A":l>=20?"B":l>=10?"C":l>=5?"D":"E"}
+var $=function(i){return document.getElementById(i)};
+var queue=[];
+function notify(t,html,warn){queue.push([t,html,warn]);if(!$("ov").classList.contains("on"))next()}
+function next(){var q=queue.shift();if(!q){$("ov").classList.remove("on");return}
+  $("ovt").textContent=q[0];$("ovt").className=q[2]?"warn":"";$("ovwin").style.borderColor=q[2]?"var(--warn)":"";$("ovb").innerHTML=q[1];$("ov").classList.add("on");$("ovok").focus();sfx(q[2]?"warn":/NIVEAU/.test(q[0])?"level":"ok")}
+$("ovok").onclick=function(){sfx("tick");next()};
+
+function rollover(){
+  var t=dstr(new Date());
+  if(S.date===t)return;
+  if(S.date){
+    var diff=Math.round((new Date(t+"T00:00:00")-new Date(S.date+"T00:00:00"))/864e5);
+    if(!S.cleared||diff>1){
+      S.streak=0;S.xp=Math.max(0,S.xp-30);
+      notify("[PÉNALITÉ]","<p>Tu n’as pas terminé la quête quotidienne.</p><p class='warn' style='border:0'>Série remise à zéro · −30 XP</p>",true);
+    }
+  }else{
+    notify("[NOTIFICATION]","<p>Tu as été choisi comme joueur.</p><p>Une quête quotidienne est apparue. Termine tes séries chaque jour pour monter en niveau.</p>");
+  }
+  EX.forEach(function(e){S.done[e.id]=0});
+  S.cleared=false;S.date=t;S.trx=fresh().trx;S.log=[];S.vrAcc=0;S.vrT=0;
+  if(S.date&&!queue.length)notify("[QUÊTE QUOTIDIENNE]","<p>Une nouvelle quête est arrivée.</p><p>Objectifs : session de VR boxe ("+S.targets.vr+" min) et 1 donjon.</p>");
+  save();
+}
+
+function render(){
+  var h="",all=true;
+  EX.forEach(function(e){
+    var v=S.done[e.id],g=S.targets[e.id],ok=v>=g;if(!ok)all=false;
+    h+='<div class="ex"><div class="row"><span class="name">'+e.n+'</span><span class="cnt'+(ok?" ok":"")+'">'+v+' / '+g+'</span></div>'+
+    '<div class="bar"><i style="width:'+Math.min(100,g?v/g*100:100)+'%"></i></div>'+
+    '<div class="btns"><button data-e="'+e.id+'" data-a="-1">−1</button><button data-e="'+e.id+'" data-a="1">+1</button><button data-e="'+e.id+'" data-a="5">+5</button><button data-e="'+e.id+'" data-a="10">+10</button></div>'+
+    '<div class="edit"><button data-e="'+e.id+'" data-t="-5" aria-label="Moins">−</button><input type="number" inputmode="numeric" min="1" max="999" value="'+g+'" data-i="'+e.id+'" aria-label="Objectif '+e.n+'"><button data-e="'+e.id+'" data-t="5" aria-label="Plus">+</button></div></div>';
+  });
+  $("list").innerHTML=h;[].forEach.call(document.querySelectorAll('#list [data-e=dj],#list [data-i=dj]'),function(x){var c=x.closest('.btns,.edit');if(c)c.style.display='none'});
+  $("clear").disabled=!(all&&!S.cleared);
+  $("clear").textContent=S.cleared?"QUÊTE ACCOMPLIE ✔":"TERMINER LA QUÊTE";
+  $("state").textContent=S.cleared?"Reviens demain pour la prochaine quête.":all?"Tous les objectifs sont atteints.":"Objectifs en cours…";
+  $("lvl").textContent=S.level;$("rank").textContent=rank(S.level);
+  var n=need(S.level);$("xptxt").textContent=S.xp+" / "+n;$("xpbar").style.width=Math.min(100,S.xp/n*100)+"%";
+  $("streak").textContent=S.streak;$("total").textContent=S.total;$("best").textContent=S.best;$("sf").textContent=S.stats.force;$("se").textContent=S.stats.endurance;$("sa").textContent=S.stats.agilite;renderTrx();renderNut();checkUnlock();
+}
+
+$("list").addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  var id=b.dataset.e;
+  if(b.dataset.a){S.done[id]=Math.max(0,S.done[id]+parseInt(b.dataset.a,10))}
+  else if(b.dataset.t){S.targets[id]=Math.max(1,Math.min(999,S.targets[id]+parseInt(b.dataset.t,10)))}
+  save();render();
+});
+$("list").addEventListener("change",function(ev){
+  var i=ev.target.dataset.i;if(!i)return;
+  var v=parseInt(ev.target.value,10);S.targets[i]=isNaN(v)?S.targets[i]:Math.max(1,Math.min(999,v));save();render();
+});
+$("toggle").onclick=function(){
+  var on=document.body.classList.toggle("editing");
+  $("toggle").textContent=on?"Valider les objectifs":"Modifier les objectifs";
+};
+$("clear").onclick=function(){
+  if(S.cleared)return;
+  var gain=100+Math.min(S.streak,30)*10;
+  S.cleared=true;S.streak++;S.total++;S.best=Math.max(S.best,S.streak);S.xp+=gain;
+  var up=0;while(S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;up++}
+  save();render();
+  notify("[QUÊTE ACCOMPLIE]","<p>Tu as terminé la quête quotidienne.</p><p>Récompense : +"+gain+" XP</p><p>Série : "+S.streak+" jour"+(S.streak>1?"s":"")+"</p>");
+  if(up)notify("[NIVEAU SUPÉRIEUR]","<p class='lvl' style='font-size:34px'>NIV. "+S.level+"</p><p>Rang actuel : "+rank(S.level)+"</p>");
+};
+
+var TRX0={"id":"quete_trx_amrap","niv":1,"nom":"Donjon TRX : Éveil du Chasseur","duree_min":45,"xp_max":330,"phases":[
+{"type":"echauffement","nom":"Éveil","duree_min":6,"xp":20},
+{"type":"amrap","nom":"Gardien du Torse","duree_min":8,"xp":50,"stat":{"force":2},"exercices":[{"nom":"Row TRX","reps":10},{"nom":"Pompe TRX","reps":8},{"nom":"Squat assisté","reps":12}]},
+{"type":"repos","duree_min":2},
+{"type":"amrap","nom":"Gardien des Jambes","duree_min":8,"xp":50,"stat":{"endurance":2},"exercices":[{"nom":"Fente arrière","reps":8,"note":"par jambe"},{"nom":"Leg curl ischios","reps":10},{"nom":"Mountain climber","reps":12,"note":"par jambe"}]},
+{"type":"repos","duree_min":2},
+{"type":"amrap","nom":"Gardien du Noyau","duree_min":8,"xp":50,"stat":{"force":2},"exercices":[{"nom":"Pike TRX","reps":8},{"nom":"Curl biceps TRX","reps":10},{"nom":"Extension triceps TRX","reps":10},{"nom":"Plank saw","reps":8}]},
+{"type":"repos","duree_min":2},
+{"type":"boss","nom":"Roi des Ombres","duree_min":4,"xp":100,"stat":{"agilite":3},"exercices":[{"nom":"Squat sauté","reps":10},{"nom":"Row explosif","reps":10}]},
+{"type":"retour_calme","nom":"Retour au calme","duree_min":5,"xp":10}],
+"rangs":[{"rang":"E","rounds_min":10,"bonus_xp":0},{"rang":"D","rounds_min":14,"bonus_xp":20},{"rang":"C","rounds_min":18,"bonus_xp":40},{"rang":"B","rounds_min":22,"bonus_xp":70},{"rang":"A","rounds_min":26,"bonus_xp":100},{"rang":"S","rounds_min":30,"bonus_xp":150}]};
+function mkp(type,nom,min,xp,stat,ex){var o={type:type,duree_min:min};if(nom)o.nom=nom;if(xp)o.xp=xp;if(stat)o.stat=stat;if(ex)o.exercices=ex.map(function(e){var a=e.split('|'),r={nom:a[0],reps:+a[1]};if(a[2])r.note=a[2];return r});return o}
+function rg(a,b){return ['E','D','C','B','A','S'].map(function(l,i){return{rang:l,rounds_min:a[i],bonus_xp:b[i]}})}
+var DUNGEONS=[TRX0,
+{id:'gobelins',niv:5,nom:'Grotte des Gobelins',duree_min:30,xp_max:200,phases:[
+ mkp('echauffement','Éveil',5,10),
+ mkp('amrap','Gobelin éclaireur',8,40,{force:1},['Pompes|10','Squats|15','Dips sur chaise|8']),
+ mkp('repos',0,2),
+ mkp('amrap','Gobelin guerrier',8,40,{endurance:2},['Fentes marchées|12|par jambe','Burpees|6','Mountain climber|20|par jambe']),
+ mkp('repos',0,2),
+ mkp('boss','Roi Gobelin',3,60,{agilite:2},['Burpees|8','Squat sauté|10']),
+ mkp('retour_calme','Retour au calme',2,10)],rangs:rg([8,10,12,14,16,18],[0,5,10,20,30,40])},
+{id:'orcs',niv:10,nom:'Forêt des Orcs',duree_min:35,xp_max:260,phases:[
+ mkp('echauffement','Éveil',5,10),
+ mkp('amrap','Éclaireurs orcs',8,50,{endurance:2},['Jumping jacks|20','High knees|30','Burpees|6']),
+ mkp('repos',0,2),
+ mkp('amrap','Guerriers orcs',8,50,{agilite:2},['Fentes sautées|10','Skater jumps|12','Mountain climber|20|par jambe']),
+ mkp('repos',0,2),
+ mkp('boss','Chef orc',6,90,{force:2,agilite:1},['Burpees pompe|8','Squat sauté|12','Sprint sur place|30|secondes']),
+ mkp('retour_calme','Retour au calme',4,10)],rangs:rg([10,13,16,19,22,25],[0,10,20,30,40,50])},
+{id:'glace',niv:20,nom:'Citadelle de Glace',duree_min:45,xp_max:380,phases:[
+ mkp('echauffement','Éveil',5,20),
+ mkp('amrap','Sentinelle du Gel',9,60,{force:3},['Row TRX|12','Pompe TRX|10','Pistol assisté TRX|6|par jambe']),
+ mkp('repos',0,2),
+ mkp('amrap','Golem de Givre',9,60,{endurance:3},['Fente bulgare TRX|8|par jambe','Leg curl TRX|12','Pike TRX|10']),
+ mkp('repos',0,2),
+ mkp('amrap','Dame des Neiges',8,60,{force:2,agilite:1},['Face pull TRX|12','Pompe pieds suspendus TRX|8','Plank saw|10']),
+ mkp('repos',0,2),
+ mkp('boss','Seigneur du Gel',5,110,{agilite:3},['Squat sauté|12','Burpees|8','Row explosif|10']),
+ mkp('retour_calme','Retour au calme',3,10)],rangs:rg([14,18,22,26,30,34],[0,10,20,35,50,60])},
+{id:'demon',niv:30,nom:'Tour du Démon',duree_min:60,xp_max:600,phases:[
+ mkp('echauffement','Éveil',6,30),
+ mkp('amrap','Étage des Gargouilles',10,80,{force:3},['Pompe TRX|12','Row TRX|12','Squat sauté|15','Pike TRX|10']),
+ mkp('repos',0,2),
+ mkp('amrap','Étage des Chimères',10,80,{endurance:3},['Fente arrière|10|par jambe','Leg curl TRX|12','Burpees|8','Mountain climber|20|par jambe']),
+ mkp('repos',0,2),
+ mkp('amrap','Étage de l’Archidémon',10,80,{force:2,agilite:2},['Pistol assisté TRX|6|par jambe','Curl biceps TRX|12','Extension triceps TRX|12','Plank saw|10']),
+ mkp('repos',0,2),
+ mkp('boss','Seigneur Démon',12,160,{agilite:5},['Burpees pompe|10','Squat sauté|15','Row explosif|12','Mountain climber|30|par jambe']),
+ mkp('retour_calme','Retour au calme',6,20)],rangs:rg([20,26,32,38,44,50],[0,25,50,80,115,150])}];
+var TRX=TRX0;S.dj=S.dj||'quete_trx_amrap';S.seen=S.seen||['quete_trx_amrap'];
+function curD(){var d=DUNGEONS.filter(function(x){return x.id===S.dj})[0];if(!d||S.level<d.niv)d=DUNGEONS[0];return d}
+function selD(){return '<div class=ex style=border:0;padding-top:0>'+DUNGEONS.map(function(d){var lk=S.level<d.niv;return '<button class=dj data-act=sel data-d='+d.id+' data-on='+(d.id===TRX.id?1:0)+(lk?' disabled':'')+'>'+(lk?'🔒 ':'')+d.nom+' <span class=dim>· '+(lk?'niveau '+d.niv:d.duree_min+' min')+'</span></button>'}).join('')+'</div>'}
+function checkUnlock(){DUNGEONS.forEach(function(d){if(S.level>=d.niv&&S.seen.indexOf(d.id)<0){S.seen.push(d.id);save();setTimeout(function(){notify('[DONJON DÉBLOQUÉ]','<p class=lvl style=font-size:22px>'+d.nom+'</p><p>Un nouveau donjon est accessible : '+d.duree_min+' min, jusqu’à '+d.xp_max+' XP.</p>')},0)}})}
+function pn(p){return p.nom||(p.type==="repos"?"Repos":"Phase")}
+function mmss(ms){ms=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(ms/60)).padStart(2,"0")+":"+String(ms%60).padStart(2,"0")}
+function renderTrx(){
+  TRX=curD();var T=S.trx,P=TRX.phases,h="<h2>"+TRX.nom+"</h2>"+(T.p<0&&!T.res?selD():"");
+  if(T.res){
+    h+='<div class="lvl" style="text-align:center;margin:6px 0">RANG '+T.res.rang+'</div><p class="msg">'+T.res.rounds+' manches · +'+T.res.xp+' XP</p><p class="dim msg" style="font-size:14px">Le donjon se rouvre demain.</p>';
+  }else if(T.p<0){
+    h+='<p class="msg" style="margin:0 0 10px">'+TRX.duree_min+' min · jusqu’à '+TRX.xp_max+' XP</p>';
+    P.forEach(function(x){h+='<div class="row dim"><span>'+pn(x)+'</span><span>'+x.duree_min+' min</span></div>'});
+    h+='<p class="dim msg" style="font-size:14px">Rangs (manches au total) : '+TRX.rangs.map(function(r){return r.rang+" "+r.rounds_min}).join(" · ")+'</p><button class="big" data-act="start">ENTRER DANS LE DONJON</button>';
+  }else{
+    var ph=P[T.p],cr=ph.exercices;
+    h+='<div class="row"><span class="name" style="font-size:22px">'+pn(ph)+'</span><span class="dim">Phase '+(T.p+1)+' / '+P.length+'</span></div>';
+    h+='<div class="lvl" id="tm" style="text-align:center;margin:12px 0">'+mmss(T.endAt-Date.now())+'</div>';
+    if(cr){
+      cr.forEach(function(e){h+='<div class="row ex"><span>'+e.nom+(e.note?' <span class="dim">('+e.note+')</span>':'')+'</span><span class="cnt" style="font-size:18px">× '+e.reps+'</span></div>'});
+      h+='<p class="dim msg" style="font-size:14px">Enchaîne les exercices en boucle jusqu’à la fin du temps.</p>';
+      h+='<div class="btns" style="grid-template-columns:1fr 2fr 1fr"><button data-act="r-">−1</button><div class="cnt" style="text-align:center;align-self:center">'+(T.rounds[T.p]||0)+' manches</div><button data-act="r+">+1</button></div>';
+    }else if(ph.type==="repos"){h+='<p class="msg">Récupère : respire et hydrate-toi.</p>'}
+    else if(ph.type==="echauffement"){h+='<p class="msg">Mobilité, jumping jacks, squats légers, rotations d’épaules.</p>'}
+    else{h+='<p class="msg">Étirements doux et respiration lente.</p>'}
+    h+='<button class="big" data-act="next">'+(T.p===P.length-1?"TERMINER LE DONJON":"PHASE SUIVANTE")+'</button><button class="ghost" data-act="quit">Abandonner</button>';
+  }
+  $("trx").innerHTML=h;
+}
+function addXp(n){S.xp+=n;var u=0;while(S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;u++}return u}
+function finishTrx(){
+  var T=S.trx,tot=0,xp=0,rk=null;
+  for(var k in T.rounds)tot+=T.rounds[k];
+  TRX.phases.forEach(function(p){xp+=p.xp||0;if(p.stat)for(var s in p.stat)S.stats[s]=(S.stats[s]||0)+p.stat[s]});
+  TRX.rangs.forEach(function(r){if(tot>=r.rounds_min)rk=r});
+  xp=Math.min(TRX.xp_max,xp+(rk?rk.bonus_xp:0));
+  var up=addXp(xp);S.done.dj=1;
+  T.p=-1;T.res={rang:rk?rk.rang:"–",rounds:tot,xp:xp};
+  save();render();
+  notify("[DONJON TERMINÉ]","<p>Manches : "+tot+"</p><p>Rang : "+T.res.rang+"</p><p>Récompense : +"+xp+" XP</p>");
+  if(up)notify("[NIVEAU SUPÉRIEUR]","<p class='lvl' style='font-size:34px'>NIV. "+S.level+"</p>");
+}
+$("trx").addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  var a=b.dataset.act,T=S.trx;TRX=curD();var P=TRX.phases;if(a==="sel"){S.dj=b.dataset.d;save();renderTrx();return}
+  if(a==="start"){T.p=0;T.rounds={};T.alert=false;T.endAt=Date.now()+P[0].duree_min*60000;notify("[DONJON OUVERT]","<p>Les gardiens t’attendent, Chasseur.</p>")}
+  else if(a==="r+"){T.rounds[T.p]=(T.rounds[T.p]||0)+1}
+  else if(a==="r-"){T.rounds[T.p]=Math.max(0,(T.rounds[T.p]||0)-1)}
+  else if(a==="quit"){T.p=-1;T.rounds={}}
+  else if(a==="next"){
+    T.p++;T.alert=false;
+    if(T.p>=P.length){finishTrx();return}
+    T.endAt=Date.now()+P[T.p].duree_min*60000;
+  }
+  save();renderTrx();
+});
+setInterval(function(){
+  var T=S.trx,e=$("tm");if(T.p<0||T.res||!e)return;
+  var r=T.endAt-Date.now();e.textContent=mmss(r);e.style.color=r<=0?"var(--warn)":"";
+  if(r<=0&&!T.alert){T.alert=true;save();try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(x){}}
+},1000);
+var DB='Riz blanc cuit|130|2.7|28|0.3|1;Riz complet cuit|123|2.7|25.6|1|1;Pâtes cuites|158|5.8|31|0.9|1;Semoule cuite|112|3.8|23|0.2|1;Boulgour cuit|83|3|18.6|0.2|1;Quinoa cuit|120|4.4|21.3|1.9|1;Flocons d’avoine|380|13|60|7|1;Pomme de terre cuite|86|1.7|20|0.1|1;Patate douce cuite|90|2|20.7|0.2|1;Pain complet|247|13|41|3.4|3;Baguette|270|9|55|1.5|3;Lentilles cuites|116|9|20|0.4|1;Pois chiches cuits|164|8.9|27.4|2.6|1;Haricots rouges cuits|127|8.7|22.8|0.5|1;Poulet blanc cuit|165|31|0|3.6|1;Dinde cuite|135|30|0|1|1;Bœuf haché 5% cuit|170|26|0|7|1;Steak haché 15% cuit|250|26|0|16|1;Filet de porc cuit|143|26|0|3.5|1;Jambon blanc|115|19|0.5|3.5|3;Saumon cuit|206|22|0|12|1;Cabillaud cuit|105|23|0|0.9|1;Thon au naturel|116|26|0|1|3;Crevettes cuites|99|24|0.2|0.3|1;Œuf entier cuit|155|13|1.1|11|1;Blanc d’œuf|52|11|0.7|0.2|1;Lait demi-écrémé|46|3.3|4.8|1.6|1;Yaourt nature|59|3.5|4.7|3.2|1;Skyr|63|11|4|0.2|1;Fromage blanc 0%|45|8|4|0.2|1;Emmental|380|28|0|29|3;Mozzarella|280|22|2|22|3;Beurre|717|0.9|0.1|81|3;Huile d’olive|884|0|0|100|2;Amandes|579|21|22|50|1;Noix|654|15|14|65|1;Cacahuètes|567|26|16|49|1;Beurre de cacahuète|588|25|20|50|3;Tofu|76|8|1.9|4.8|3;Houmous|230|8|14|18|3;Banane|89|1.1|23|0.3|1;Pomme|52|0.3|14|0.2|1;Orange|47|0.9|12|0.1|1;Fraises|32|0.7|7.7|0.3|1;Raisin|69|0.7|18|0.2|1;Mangue|60|0.8|15|0.4|1;Ananas|50|0.5|13|0.1|1;Kiwi|61|1.1|15|0.5|1;Poire|57|0.4|15|0.1|1;Avocat|160|2|9|15|1;Tomate|18|0.9|3.9|0.2|1;Concombre|15|0.7|3.6|0.1|1;Carotte|41|0.9|10|0.2|1;Brocoli cuit|35|2.4|7|0.4|1;Courgette|17|1.2|3.1|0.3|1;Épinards cuits|23|3|3.6|0.3|1;Haricots verts cuits|35|1.9|7.9|0.3|1;Salade verte|15|1.4|2.9|0.2|1;Poivron|31|1|6|0.3|1;Oignon|40|1.1|9.3|0.1|1;Champignons|22|3.1|3.3|0.3|1;Sucre|400|0|100|0|2;Miel|304|0.3|82|0|2;Confiture|250|0.4|60|0.1|3;Chocolat noir 70%|598|8|46|43|3;Chocolat au lait|535|7.6|59|30|4;Biscuits secs|450|6|70|16|4;Céréales chocolatées|380|7|78|4|4;Barre protéinée|380|33|35|12|4;Whey en poudre|400|80|8|6|4;Chips|536|7|53|34|4;Frites fast-food|312|3.4|41|15|4;Pizza surgelée|260|10|32|10|4;Burger fast-food|250|13|30|10|4;Nuggets|250|15|16|14|4;Saucisson sec|450|25|2|38|4;Saucisse|300|13|2|27|4;Bacon|540|37|1.4|42|4;Ketchup|100|1|25|0.1|4;Mayonnaise|680|1|1|75|4;Glace vanille|207|3.5|24|11|4;Soda cola|42|0|10.6|0|4;Jus d’orange|45|0.7|10|0.2|3;Bière|43|0.5|3.6|0|3;Vin rouge|85|0.1|2.6|0|3'.split(';').map(function(s){var a=s.split('|');return{n:a[0],k:+a[1],p:+a[2],c:+a[3],f:+a[4],nv:+a[5]}});
+DB.forEach(function(d){var o=document.createElement('option');o.value=d.n;$('fl').appendChild(o)});
+function vd(f){var s=({e:2,d:1})[f.ns]||0;s+=f.nv>=4?2:f.nv===3?1:0;return s>=2?['☠ Poison détecté','bad']:s===1?['⚠ Toxines mineures détectées','mid']:['✔ Aucune toxine détectée','ok']}
+function needs(p){var b=10*p.w+6.25*p.h-5*p.a+(p.s==='h'?5:-161),t=b*p.act,k=Math.round(t*p.g),pr=Math.round(1.8*p.w),fa=Math.round(k*.25/9);return{b:Math.round(b),t:Math.round(t),k:k,p:pr,f:fa,c:Math.max(0,Math.round((k-pr*4-fa*9)/4))}}
+function readProf(){var p={s:$('cs').value,a:+$('ca').value,h:+$('ch').value,w:+$('cw').value,act:+$('cact').value,g:+$('cg').value};return p.a>0&&p.h>0&&p.w>0?p:null}
+function showCalc(){var p=S.prof;if(!p){$('cres').textContent='Renseigne âge, taille et poids.';return}var r=needs(p);$('cres').innerHTML='Métabolisme de base : <b>'+r.b+' kcal</b><br>Dépense totale : <b>'+r.t+' kcal</b><br>Objectif : <b>'+r.k+' kcal/jour</b><br><span class=dim>Protéines '+r.p+' g · Glucides '+r.c+' g · Lipides '+r.f+' g</span>'}
+if(S.prof){var P0=S.prof;$('cs').value=P0.s;$('ca').value=P0.a;$('ch').value=P0.h;$('cw').value=P0.w;$('cact').value=P0.act;$('cg').value=P0.g}
+$('calcw').addEventListener('input',function(){S.prof=readProf();save();showCalc();renderNut()});
+function cur(){return{k:+$('fk').value||0,p:+$('fp').value||0,c:+$('fc').value||0,f:+$('ff').value||0,nv:+$('fv').value,ns:$('fs').value}}
+function pv(){var v=vd(cur()),e=$('fv2');e.textContent=v[0];e.dataset.t=v[1]}
+function msg(t){$('fmsg').textContent=t}
+function fill(f){$('fn').value=f.n;$('fk').value=f.k;$('fp').value=f.p;$('fc').value=f.c;$('ff').value=f.f;$('fv').value=f.nv>=4?'4':f.nv===3?'3':'1';$('fs').value=f.ns||'';pv()}
+$('nut').addEventListener('input',pv);
+$('fn').addEventListener('input',function(){var q=this.value.toLowerCase(),d=DB.filter(function(x){return x.n.toLowerCase()===q})[0];if(d)fill(d)});
+function renderNut(){
+  var t={k:0,p:0,c:0,f:0},h='',r=S.prof?needs(S.prof):null;
+  S.log.forEach(function(e,i){t.k+=e.k;t.p+=e.p;t.c+=e.c;t.f+=e.f;var v=vd(e);
+    h+='<div class=ex><div class=row><span>'+e.n+' <span class=dim>'+e.g+' g</span></span><span class=cnt style=font-size:18px>'+Math.round(e.k)+' kcal</span></div><div class=row><span class=dim>P '+Math.round(e.p)+' · G '+Math.round(e.c)+' · L '+Math.round(e.f)+'</span><button data-d='+i+' aria-label=Supprimer style=width:44px;min-height:36px;padding:0>✕</button></div><div class=v data-t='+v[1]+'>'+v[0]+'</div></div>'});
+  $('fl2').innerHTML=h||'<p class=msg>Journal vide : ajoute ton premier repas.</p>';
+  $('tot').innerHTML='<div class=row><span class=dim>Calories du jour</span><span class=cnt>'+Math.round(t.k)+(r?' / '+r.k:'')+' kcal</span></div><div class=bar><i style=width:'+(r?Math.min(100,t.k/r.k*100):0)+'%></i></div><p class=msg>P '+Math.round(t.p)+(r?' / '+r.p:'')+' g · G '+Math.round(t.c)+(r?' / '+r.c:'')+' g · L '+Math.round(t.f)+(r?' / '+r.f:'')+' g'+(r?'':'<br>Calcule tes besoins pour voir ton objectif.')+'</p>';
+}
+$('fl2').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;S.log.splice(+b.dataset.d,1);save();renderNut()});
+$('fadd').onclick=function(){var g=+$('fg').value,n=$('fn').value.trim();if(!n||!(g>0)){msg('Indique un aliment et une quantité.');return}
+  var f=cur(),c=$('fb').value.replace(/[^0-9]/g,'');
+  S.log.push({n:n,g:g,k:f.k*g/100,p:f.p*g/100,c:f.c*g/100,f:f.f*g/100,ns:f.ns,nv:f.nv});
+  if(c)S.codes[c]={n:n,k:f.k,p:f.p,c:f.c,f:f.f,nv:f.nv,ns:f.ns};
+  ['fn','fk','fp','fc','ff','fb'].forEach(function(i){$(i).value=''});$('fg').value=100;$('fv').value='1';$('fs').value='';msg('');pv();save();renderNut()};
+async function lookup(code){
+  code=(code||'').replace(/[^0-9]/g,'');if(!code){msg('Entre un code-barres.');return}
+  if(S.codes[code]){fill(S.codes[code]);msg('Produit retrouvé dans ta mémoire.');return}
+  msg('Recherche sur Open Food Facts…');
+  try{var ctl=new AbortController();setTimeout(function(){ctl.abort()},6000);
+    var r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,nutriments,nutriscore_grade,nova_group',{signal:ctl.signal});
+    var j=await r.json();
+    if(j.status!==1){msg('Code inconnu d’Open Food Facts : saisis les valeurs, elles seront mémorisées pour ce code.');return}
+    var q=j.product,n=q.nutriments||{};
+    var f={n:(q.product_name||'Produit')+(q.brands?' ('+q.brands.split(',')[0]+')':''),k:Math.round(n['energy-kcal_100g']||0),p:+(n.proteins_100g||0).toFixed(1),c:+(n.carbohydrates_100g||0).toFixed(1),f:+(n.fat_100g||0).toFixed(1),nv:q.nova_group||3,ns:(q.nutriscore_grade||'').toLowerCase()};
+    S.codes[code]=f;save();fill(f);msg('Produit trouvé sur Open Food Facts.');
+  }catch(e){msg('Open Food Facts n’est pas joignable depuis cette page : saisis les valeurs à la main, elles seront mémorisées pour ce code.')}
+}
+$('fgo').onclick=function(){lookup($('fb').value)};
+$('fscan').onclick=async function(){
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices){msg('Scan indisponible sur ce navigateur : saisis le code à la main.');return}
+  try{var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),v=$('cam');v.srcObject=st;v.style.display='block';await v.play();
+    var bd=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+    var stop=function(){st.getTracks().forEach(function(t){t.stop()});v.style.display='none'};
+    var loop=async function(){if(v.style.display==='none')return;try{var r=await bd.detect(v);if(r.length){stop();$('fb').value=r[0].rawValue;lookup(r[0].rawValue);return}}catch(e){}setTimeout(loop,300)};
+    loop();setTimeout(stop,30000);
+  }catch(e){msg('Caméra non autorisée : saisis le code à la main.')}
+};
+var AC=null;
+function tone(f,t0,d,ty,vol){var a=AC,o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t0;o.type=ty||'sine';o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol||0.2,n+0.02);g.gain.exponentialRampToValueAtTime(0.0001,n+d);o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+d+0.05)}
+function sfx(k){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(k==='ok'){tone(880,0,.18,'sine',.25);tone(1320,.12,.4,'sine',.22);tone(1760,.12,.4,'triangle',.08)}
+  else if(k==='warn'){tone(180,0,.35,'sawtooth',.16);tone(140,.25,.55,'sawtooth',.16)}
+  else if(k==='level'){[523,659,784,1047,1319].forEach(function(f,i){tone(f,i*.1,.32,'triangle',.22)})}
+  else if(k==='tick'){tone(1200,0,.06,'square',.05)}
+}catch(e){}}
+['pointerdown','keydown'].forEach(function(n){document.addEventListener(n,function(){try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}})});
+function snd(){$('snd').textContent='Son : '+(S.mute?'désactivé':'activé')}
+$('snd').onclick=function(){S.mute=!S.mute;save();snd();sfx('ok')};snd();
+var ING='Œufs cuits|155|13|1.1|11|e|O|1;Skyr|63|11|4|0.2|l|O|1;Yaourt nature|59|3.5|4.7|3.2|l|O|1;Fromage blanc 0%|45|8|4|0.2|l|O|1;Tofu|76|8|1.9|4.8|s||3;Tempeh|193|19|9|11|s||3;Seitan|120|25|4|1.5|g||3;Yaourt au soja nature|50|4|2|2.4|s||3;Protéine de pois en poudre|380|75|5|6|||4;Flocons d’avoine|380|13|60|7|g||1;Pain complet|247|13|41|3.4|g||3;Pain sans gluten|250|4|48|4|||4;Galettes de riz|380|8|80|3|||3;Banane|89|1.1|23|0.3|||1;Pomme|52|0.3|14|0.2|||1;Fraises|32|0.7|7.7|0.3|||1;Orange|47|0.9|12|0.1|||1;Kiwi|61|1.1|15|0.5|||1;Amandes|579|21|22|50|n||1;Noix|654|15|14|65|n||1;Beurre de cacahuète|588|25|20|50|a||3;Cacahuètes|567|26|16|49|a||1;Graines de chia|486|17|42|31|||1;Huile d’olive|884|0|0|100|||2;Avocat|160|2|9|15|||1;Houmous|230|8|14|18|||3;Poulet blanc cuit|165|31|0|3.6||M|1;Dinde cuite|135|30|0|1||M|1;Bœuf haché 5% cuit|170|26|0|7||M|1;Saumon cuit|206|22|0|12|p|F|1;Cabillaud cuit|105|23|0|0.9|p|F|1;Thon au naturel|116|26|0|1|p|F|3;Crevettes cuites|99|24|0.2|0.3|c|F|1;Mozzarella|280|22|2|22|l|O|3;Lentilles cuites|116|9|20|0.4|||1;Pois chiches cuits|164|8.9|27.4|2.6|||1;Haricots rouges cuits|127|8.7|22.8|0.5|||1;Riz blanc cuit|130|2.7|28|0.3|||1;Riz complet cuit|123|2.7|25.6|1|||1;Pâtes cuites|158|5.8|31|0.9|g||1;Quinoa cuit|120|4.4|21.3|1.9|||1;Pomme de terre cuite|86|1.7|20|0.1|||1;Patate douce cuite|90|2|20.7|0.2|||1;Semoule cuite|112|3.8|23|0.2|g||1;Brocoli cuit|35|2.4|7|0.4|||1;Haricots verts cuits|35|1.9|7.9|0.3|||1;Courgette|17|1.2|3.1|0.3|||1;Épinards cuits|23|3|3.6|0.3|||1;Poivron|31|1|6|0.3|||1;Tomate|18|0.9|3.9|0.2|||1;Carotte|41|0.9|10|0.2|||1'.split(';').map(function(s){var a=s.split('|');return{n:a[0],k:+a[1],p:+a[2],c:+a[3],f:+a[4],al:a[5],d:a[6],nv:+a[7]}});
+var ROLES={bp:['Œufs cuits','Skyr','Yaourt nature','Fromage blanc 0%','Tofu','Yaourt au soja nature','Protéine de pois en poudre'],bc:['Flocons d’avoine','Pain complet','Pain sans gluten','Galettes de riz'],bf:['Banane','Pomme','Fraises','Orange','Kiwi'],bx:['Amandes','Noix','Beurre de cacahuète','Graines de chia'],lp:['Poulet blanc cuit','Dinde cuite','Bœuf haché 5% cuit','Saumon cuit','Cabillaud cuit','Thon au naturel','Crevettes cuites','Œufs cuits','Tofu','Tempeh','Seitan','Mozzarella','Lentilles cuites','Pois chiches cuits','Haricots rouges cuits'],lc:['Riz blanc cuit','Riz complet cuit','Pâtes cuites','Quinoa cuit','Pomme de terre cuite','Patate douce cuite','Semoule cuite'],lv:['Brocoli cuit','Haricots verts cuits','Courgette','Épinards cuits','Poivron','Tomate','Carotte'],lf:['Huile d’olive','Avocat','Noix','Amandes'],sf:['Banane','Pomme','Fraises','Orange','Kiwi'],sx:['Amandes','Noix','Skyr','Yaourt au soja nature','Fromage blanc 0%','Houmous','Cacahuètes']};
+function ing(n){return ING.filter(function(x){return x.n===n})[0]}
+function okI(x){var ex=({o:'',p:'M',v:'MF',x:'MFO'})[S.pl.d]||'';if(x.d&&ex.indexOf(x.d)>-1)return false;for(var i=0;i<x.al.length;i++){if(S.pl.a.indexOf(x.al[i])>-1)return false}return true}
+function pick(role,avoid){var a=ROLES[role].map(ing).filter(okI);if(!a.length)return null;var b=a.filter(function(x){return x.n!==avoid});if(b.length)a=b;return a[Math.floor(Math.random()*a.length)]}
+function r5(v){return Math.round(v/5)*5}
+function cl(v,a,b){return Math.max(a,Math.min(b,v))}
+function fin(it){var t={k:0,p:0,c:0,f:0};it.forEach(function(e){['k','p','c','f'].forEach(function(m){t[m]+=e.x[m]*e.g/100})});return{it:it,t:t}}
+function mk(r,sh,rp,rc,rv,rf,gv,avoid){
+  var P=pick(rp,avoid),C=pick(rc),V=pick(rv),F=pick(rf);if(!P||!C)return null;
+  var k=r.k*sh,cs=r.c*4/(r.c*4+r.f*9),it=[];
+  var gp=cl(r5(r.p*sh*.8/(P.p/100)),P.p>=50?20:60,350),rem=Math.max(0,k-P.k*gp/100-(V?V.k*gv/100:0));
+  var gc=cl(r5(rem*cs/(C.k/100)),0,450),gf=F?cl(r5(rem*(1-cs)/(F.k/100)),0,F.f>=40?35:120):0;
+  it.push({x:P,g:gp});if(gc)it.push({x:C,g:gc});if(V)it.push({x:V,g:gv});if(gf)it.push({x:F,g:gf});
+  return fin(it)}
+function snack(r,sh){var F=pick('sf'),X=pick('sx');if(!F||!X)return null;var gx=cl(r5((r.k*sh-F.k*1.5)/(X.k/100)),15,250);return fin([{x:X,g:gx},{x:F,g:150}])}
+var PLAN=null;
+function gen(){
+  var r=needs(S.prof),n=S.pl.n,sh=n===4?[.25,.35,.1,.3]:[.28,.38,.34],tt=n===4?['Petit-déjeuner','Déjeuner','Collation','Dîner']:['Petit-déjeuner','Déjeuner','Dîner'],avoid='';
+  PLAN=tt.map(function(t,i){var m;
+    if(t==='Petit-déjeuner')m=mk(r,sh[i],'bp','bc','bf','bx',120,'');
+    else if(t==='Collation')m=snack(r,sh[i]);
+    else{m=mk(r,sh[i],'lp','lc','lv','lf',150,avoid);if(m)avoid=m.it[0].x.n}
+    return{t:t,m:m}});
+}
+function showPlan(){
+  var h='',T={k:0,p:0,c:0,f:0},r=needs(S.prof);
+  PLAN.forEach(function(e,i){
+    if(!e.m){h+='<div class=ex><b>'+e.t+'</b><p class=msg>Aucune option compatible avec tes choix pour ce repas.</p></div>';return}
+    var m=e.m;['k','p','c','f'].forEach(function(z){T[z]+=m.t[z]});
+    h+='<div class=ex><div class=row><b>'+e.t+'</b><span class=cnt style=font-size:16px>'+Math.round(m.t.k)+' kcal</span></div>';
+    m.it.forEach(function(x){h+='<div class=row><span>'+x.x.n+'</span><span class=dim>'+x.g+' g</span></div>'});
+    h+='<div class=row><span class=dim>P '+Math.round(m.t.p)+' · G '+Math.round(m.t.c)+' · L '+Math.round(m.t.f)+'</span><button data-m='+i+' style=min-height:36px;padding-inline:8px>Ajouter au journal</button></div></div>'});
+  h+='<p class=msg>Total : <b>'+Math.round(T.k)+' kcal</b> (objectif '+r.k+') · P '+Math.round(T.p)+'/'+r.p+' g · G '+Math.round(T.c)+'/'+r.c+' g · L '+Math.round(T.f)+'/'+r.f+' g</p>';
+  if(T.p<r.p*.9)h+='<p class=msg>Il manque des protéines par rapport à ton objectif : ajoute une portion de ta source préférée ou une collation protéinée.</p>';
+  $('pout').innerHTML=h}
+S.pl=S.pl||{d:'o',a:[],n:3};
+function chk(){return [].slice.call(document.querySelectorAll('#planw input[type=checkbox]'))}
+function readPl(){S.pl={d:$('pd').value,n:+$('pn').value,a:chk().filter(function(c){return c.checked}).map(function(c){return c.value})};save()}
+$('pd').value=S.pl.d;$('pn').value=S.pl.n;chk().forEach(function(c){c.checked=S.pl.a.indexOf(c.value)>-1});
+$('planw').addEventListener('change',function(){readPl();if(PLAN&&S.prof){gen();showPlan()}});
+$('pgen').onclick=function(){readPl();if(!S.prof){$('pout').innerHTML='<p class=msg>Calcule d’abord tes besoins dans le calculateur ci-dessus.</p>';return}gen();showPlan();$('pgen').textContent='AUTRE IDÉE DE PLAN'};
+$('pout').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||!PLAN)return;var m=PLAN[+b.dataset.m].m;m.it.forEach(function(e){var x=e.x,g=e.g;S.log.push({n:x.n,g:g,k:x.k*g/100,p:x.p*g/100,c:x.c*g/100,f:x.f*g/100,ns:'',nv:x.nv})});save();renderNut();b.textContent='Ajouté ✔';b.disabled=true});
+showCalc();pv();
+S.tl=S.tl||{};
+function go(t){S.tab=t;document.body.dataset.t=t;[].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.dataset.go===t)});window.scrollTo(0,0);if(t==='f')renderPh();save()}
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){sfx('tick');go(b.dataset.go)}});
+var IDB=null;
+function idb(){return new Promise(function(res,rej){if(IDB)return res(IDB);try{var q=indexedDB.open('solo-photos',1);q.onupgradeneeded=function(){q.result.createObjectStore('ph',{keyPath:'id'})};q.onsuccess=function(){IDB=q.result;res(IDB)};q.onerror=function(){rej(q.error)}}catch(e){rej(e)}})}
+function phAll(){return idb().then(function(d){return new Promise(function(res,rej){var r=d.transaction('ph').objectStore('ph').getAll();r.onsuccess=function(){res(r.result.sort(function(a,b){return a.id-b.id}))};r.onerror=function(){rej(r.error)}})})}
+function phPut(o){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('ph','readwrite');t.objectStore('ph').put(o);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+function phDel(id){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('ph','readwrite');t.objectStore('ph').delete(id);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+function fmt(d){return d.slice(8)+'/'+d.slice(5,7)}
+function sundayDue(all){var n=new Date();return n.getDay()===0&&!all.some(function(p){return p.d===dstr(n)})}
+function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var s=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=u})}
+async function renderPh(){
+  var all=[];try{all=await phAll()}catch(e){$('phs').textContent='Stockage des photos indisponible sur ce navigateur.';return}
+  var g=$('phg');g.innerHTML='';
+  all.forEach(function(p){var d=document.createElement('div'),i=document.createElement('img'),s=document.createElement('span'),b=document.createElement('button');i.src=p.img;i.alt='Photo du '+fmt(p.d);s.textContent=fmt(p.d);b.textContent='✕';b.dataset.x=p.id;b.setAttribute('aria-label','Supprimer');d.appendChild(i);d.appendChild(s);d.appendChild(b);g.appendChild(d)});
+  var due=sundayDue(all);
+  $('phs').textContent=due?'C’est dimanche : ajoute ta photo de la semaine.':all.length?'Dernière photo : '+fmt(all[all.length-1].d)+' · '+all.length+' au total':'Ajoute ta première photo de progression.';
+  $('tabs').querySelector('[data-go=f]').classList.toggle('alert',due)}
+function onFile(ev){var f=ev.target.files[0];ev.target.value='';if(!f)return;shrink(f).then(function(u){return phPut({id:Date.now(),d:dstr(new Date()),img:u})}).then(function(){sfx('ok');renderPh()}).catch(function(){$('phs').textContent='Impossible d’enregistrer la photo (stockage plein ou refusé).'})}
+$('phi1').onchange=onFile;$('phi2').onchange=onFile;
+$('phcam').onclick=function(){$('phi1').click()};$('phgal').onclick=function(){$('phi2').click()};
+$('phg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.arm){phDel(+b.dataset.x).then(renderPh);return}b.dataset.arm='1';b.textContent='?';setTimeout(function(){b.dataset.arm='';b.textContent='✕'},3000)});
+var BUSY=false;
+async function tlGen(mode){
+  if(BUSY)return;BUSY=true;
+  try{
+    var all=await phAll(),n=new Date(),key=dstr(n).slice(0,7);
+    var ph=mode==='m'?all.filter(function(p){return p.d.slice(0,7)===key}):all;
+    if(ph.length<2){$('tls').textContent='Il faut au moins 2 photos pour créer un time-lapse.';return}
+    var imgs=await Promise.all(ph.map(function(p){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.src=p.img})}));
+    var cv=$('tlc'),cx=cv.getContext('2d'),rec=null,chunks=[];cv.style.display='block';$('tlo').innerHTML='';$('tls').textContent='Création du time-lapse…';
+    if(typeof MediaRecorder!=='undefined'&&cv.captureStream){try{var mt=['video/mp4','video/webm;codecs=vp9','video/webm'].filter(function(t){return MediaRecorder.isTypeSupported(t)})[0];rec=new MediaRecorder(cv.captureStream(30),mt?{mimeType:mt}:undefined);rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};rec.onstop=function(){var b=new Blob(chunks,{type:rec.mimeType||'video/webm'}),u=URL.createObjectURL(b);$('tlo').innerHTML='<video src='+u+' controls playsinline style=width:100%;margin-top:10px></video><p class=msg><a href='+u+' download=time-lapse.'+(b.type.indexOf('mp4')>-1?'mp4':'webm')+' style=color:#8be0ff>Télécharger la vidéo</a></p>'};rec.start()}catch(e){rec=null}}
+    for(var i=0;i<imgs.length;i++){
+      var im=imgs[i],s=Math.max(540/im.width,720/im.height),w=im.width*s,h=im.height*s;
+      cx.fillStyle='#030814';cx.fillRect(0,0,540,720);cx.drawImage(im,(540-w)/2,(720-h)/2,w,h);
+      cx.fillStyle='rgba(3,8,20,.65)';cx.fillRect(0,0,540,56);cx.fillStyle='#8be0ff';cx.font='700 26px Orbitron,sans-serif';cx.textAlign='left';cx.fillText('[ '+fmt(ph[i].d)+' ]',16,38);cx.textAlign='right';cx.fillText((i+1)+'/'+ph.length,524,38);
+      await new Promise(function(r){setTimeout(r,700)});
+    }
+    if(rec&&rec.state!=='inactive')rec.stop();
+    if(mode==='m'){S.tl[key]=true;save()}
+    $('tls').textContent='Time-lapse terminé ('+ph.length+' photos).'+(rec?'':' Enregistrement vidéo non pris en charge ici : la lecture reste visible à l’écran.');
+  }catch(e){$('tls').textContent='Impossible de créer le time-lapse.'}finally{BUSY=false}
+}
+$('tlg').onclick=function(){tlGen($('tlr').value)};
+async function initPh(){
+  var all;try{all=await phAll()}catch(e){return}
+  var n=new Date(),t=dstr(n),key=t.slice(0,7),last=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+  var tlDue=n.getDate()>=Math.min(30,last)&&!S.tl[key]&&all.filter(function(p){return p.d.slice(0,7)===key}).length>=2;
+  if(S.phAsk!==t&&sundayDue(all)){S.phAsk=t;save();notify('[QUÊTE SPÉCIALE]','<p>C’est dimanche : prends ta photo de progression de la semaine.</p><p>Même lumière, même pose, même endroit.</p>')}
+  if(S.tlAsk!==t&&tlDue){S.tlAsk=t;save();notify('[RÉCAPITULATIF MENSUEL]','<p>Ton time-lapse du mois est prêt.</p><p>Il se lance dans l’onglet Photos.</p>');go('f');tlGen('m')}
+  renderPh()}
+function vrPart(){return (S.vrAcc||0)+(S.vrT?Date.now()-S.vrT:0)}
+function vrStop(){S.vrAcc=0;S.vrT=0}
+function vrShow(){var sec=Math.floor(S.done.vr*60+vrPart()/1000),m=Math.floor(sec/60),s=sec%60;$('vrt').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('vrgo').textContent=S.vrT?'⏸ Pause':'▶ Démarrer'}
+$('vrgo').onclick=function(){if(S.cleared)return;if(S.vrT){S.vrAcc=vrPart();S.vrT=0}else{S.vrT=Date.now()}save();vrShow();sfx('tick')};
+$('vrrs').onclick=function(){S.done.vr=0;vrStop();save();render();vrShow()};
+setInterval(function(){
+  var tgt=S.targets.vr||30;
+  if(S.vrT||S.vrAcc){var p=vrPart();if(p>=60000){var m=Math.floor(p/60000);S.done.vr+=m;S.vrAcc=p-m*60000;if(S.vrT)S.vrT=Date.now();save();render()}}
+  if(S.vrT&&(S.cleared||S.done.vr>=tgt)){var fin=!S.cleared;vrStop();save();if(fin){sfx('ok');try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}}render()}
+  vrShow()},1000);
+vrShow();
+rollover();render();initPh();go(S.tab||'q');
+setInterval(function(){if(S.date!==dstr(new Date())){rollover();render()}},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){rollover();render()}});
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js')}catch(e){}})}</script>
+</body>
+</html>
